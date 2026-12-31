@@ -2,11 +2,14 @@
 
 **Turn real CVEs, public attack patterns, and synthetic logs into clear defensive muscle memory.**
 
+[![Live Website](https://img.shields.io/badge/Live%20App-threatforge--defensive.netlify.app-00C7B7?style=flat&logo=netlify)](https://threatforge-defensive.netlify.app)
 [![License: MIT](https://img.shields.io/badge/License-MIT-00ff88.svg)](LICENSE)
 [![GitHub Stars](https://img.shields.io/github/stars/prajapathitesh037-alt/ThreatForge?style=flat&color=4f46e5)](https://github.com/prajapathitesh037-alt/ThreatForge)
 [![Build Status](https://img.shields.io/badge/build-passing-brightgreen.svg)](#local-development)
 [![Deploy on Netlify](https://img.shields.io/badge/deploy-Netlify-00C7B7.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/prajapathitesh037-alt/ThreatForge)
 [![Deploy on Vercel](https://img.shields.io/badge/deploy-Vercel-black.svg)](vercel.json)
+
+**Live Website:** [https://threatforge-defensive.netlify.app](https://threatforge-defensive.netlify.app)
 
 ---
 
