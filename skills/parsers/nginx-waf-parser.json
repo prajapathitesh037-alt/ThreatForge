@@ -1,0 +1,43 @@
+{
+  "id": "parser-nginx-waf",
+  "name": "Nginx / Reverse-Proxy Access Log Parser",
+  "version": "1.0.0",
+  "kind": "log-parser",
+  "author": "ThreatForge Core",
+  "description": "Flags suspicious HTTP path traversal, SQL injection probes, and scanner user-agents in synthetic Nginx access logs.",
+  "tags": ["nginx", "waf", "http", "web-logs"],
+  "logFormat": "Nginx Combined Access Log",
+  "sampleSnippet": "198.51.100.42 - - [14/May/2026:09:14:02 +0000] \"GET /api/products?id=1%20UNION%20SELECT%20null,version() HTTP/1.1\" 500 512 \"-\" \"sqlmap/1.8\"\n198.51.100.42 - - [14/May/2026:09:14:08 +0000] \"GET /static/../../../../etc/passwd HTTP/1.1\" 400 184 \"-\" \"curl/8.4.0\"",
+  "rules": [
+    {
+      "id": "nginx-sqli-probe",
+      "pattern": "(union(?:%20|\\+|\\s)+select|sleep\\(|benchmark\\(|or(?:%20|\\+|\\s)+1=1|sqlmap)",
+      "flags": "i",
+      "severity": "high",
+      "techniqueId": "T1190",
+      "techniqueName": "Exploit Public-Facing Application",
+      "reason": "HTTP query string or User-Agent matches SQL injection probing signatures.",
+      "remediationHint": "Verify parameterized queries on the target endpoint and enforce WAF rules blocking SQL meta-keywords."
+    },
+    {
+      "id": "nginx-path-traversal",
+      "pattern": "(\\.\\./|\\.\\.\\\\|%2e%2e%2f|%2e%2e/)",
+      "flags": "i",
+      "severity": "high",
+      "techniqueId": "T1083",
+      "techniqueName": "File and Directory Discovery",
+      "reason": "URI contains directory traversal sequences attempting to escape the web root.",
+      "remediationHint": "Canonicalize file paths server-side and reject requests resolving outside the allowed base directory."
+    },
+    {
+      "id": "nginx-metadata-ssrf",
+      "pattern": "(169\\.254\\.169\\.254|metadata\\.google\\.internal|100\\.100\\.100\\.200)",
+      "flags": "i",
+      "severity": "critical",
+      "techniqueId": "T1552.005",
+      "techniqueName": "Cloud Instance Metadata API",
+      "reason": "Request references cloud instance metadata IP/hostname, indicative of an SSRF probe.",
+      "remediationHint": "Require IMDSv2 session tokens and block outbound server requests to link-local IP ranges (169.254.0.0/16)."
+    }
+  ]
+}

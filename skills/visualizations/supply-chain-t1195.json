@@ -1,0 +1,110 @@
+{
+  "id": "chain-supply-chain-t1195",
+  "name": "Software Supply Chain Compromise (T1195)",
+  "version": "1.0.0",
+  "kind": "attack-visualization",
+  "author": "ThreatForge Core",
+  "description": "Public MITRE ATT&CK T1195 lifecycle showing how upstream build or dependency compromises unfold and where defensive controls break the chain.",
+  "tags": ["mitre-attack", "supply-chain", "ci-cd", "t1195"],
+  "framework": "MITRE ATT&CK",
+  "identifier": "T1195",
+  "title": "T1195 — Supply Chain Compromise (Build & Dependency Pipeline)",
+  "overview": "Based on public MITRE ATT&CK T1195 documentation and post-incident advisories (SolarWinds SUNBURST, XZ Utils CVE-2024-3094). Visualizes how defenders break upstream compromise chains with provenance, signing, and egress controls.",
+  "stages": [
+    {
+      "stage": "recon",
+      "label": "Reconnaissance",
+      "tacticId": "TA0043",
+      "techniqueId": "T1595 / T1593",
+      "techniqueName": "Gather Victim Dependency & Build Metadata",
+      "description": "Adversaries study public package manifests, CI workflows, and maintainer activity to identify high-leverage upstream dependencies.",
+      "caseStudy": {
+        "title": "XZ Utils Maintainer Social Pressure (CVE-2024-3094)",
+        "year": 2024,
+        "summary": "Public mailing-list records documented long-term reconnaissance and trust-building around a widely depended-on compression library before build artifacts were altered.",
+        "referenceUrl": "https://attack.mitre.org/techniques/T1195/"
+      },
+      "defensiveControl": {
+        "name": "SBOM Inventory & Maintainer Governance",
+        "howItBreaksChain": "Surfaces single-maintainer critical dependencies and flags unexpected maintainer handoffs or unreviewed release artifacts before ingestion.",
+        "implementationHint": "Generate CycloneDX/SPDX SBOMs in CI and enforce multi-maintainer code review on critical OSS repos."
+      }
+    },
+    {
+      "stage": "initial-access",
+      "label": "Initial Access",
+      "tacticId": "TA0001",
+      "techniqueId": "T1195.002",
+      "techniqueName": "Compromise Software Supply Chain",
+      "description": "Tampered build scripts or trojanized upstream packages enter downstream environments during routine updates or CI builds.",
+      "caseStudy": {
+        "title": "SolarWinds Orion Build Pipeline Compromise",
+        "year": 2020,
+        "summary": "Public post-mortems showed attackers injected unauthorized modifications during the software build process, resulting in validly signed updates.",
+        "referenceUrl": "https://attack.mitre.org/techniques/T1195/002/"
+      },
+      "defensiveControl": {
+        "name": "SLSA Provenance & Lockfile Pinning",
+        "howItBreaksChain": "Cryptographic attestations and hash-pinned lockfiles reject tampered tarballs that differ from verifiable source commits.",
+        "implementationHint": "Verify SLSA build provenance (`slsa-verifier`), use `npm ci` / `uv sync --locked`, and inspect diffed release tarballs."
+      }
+    },
+    {
+      "stage": "execution",
+      "label": "Execution",
+      "tacticId": "TA0002",
+      "techniqueId": "T1059",
+      "techniqueName": "Post-Install Hook or Build-Time Execution",
+      "description": "Malicious logic executes during package installation (`postinstall`), CI runner execution, or application startup inside trusted runtime contexts.",
+      "caseStudy": {
+        "title": "Codecov Bash Uploader Script Modification",
+        "year": 2021,
+        "summary": "An altered CI script executed within customer build runners to read CI environment variables.",
+        "referenceUrl": "https://attack.mitre.org/tactics/TA0002/"
+      },
+      "defensiveControl": {
+        "name": "Ephemeral Runners & Disabled Install Scripts",
+        "howItBreaksChain": "Prevents arbitrary lifecycle hooks from executing and isolates build steps from production credentials.",
+        "implementationHint": "Run `npm ci --ignore-scripts` where feasible, use OIDC short-lived tokens instead of static secrets, and sandbox CI steps."
+      }
+    },
+    {
+      "stage": "persistence",
+      "label": "Persistence",
+      "tacticId": "TA0003",
+      "techniqueId": "T1554",
+      "techniqueName": "Compromise Host Software Binary",
+      "description": "Backdoored libraries or CI tokens remain embedded across rebuilds or deployments until artifacts and secrets are rotated.",
+      "caseStudy": {
+        "title": "Public CI/CD Artifact Cache Poisoning Advisories",
+        "year": 2023,
+        "summary": "Industry advisories highlighted how poisoned build caches or long-lived deploy tokens allow persistence even after source cleanup.",
+        "referenceUrl": "https://attack.mitre.org/techniques/T1554/"
+      },
+      "defensiveControl": {
+        "name": "Immutable Artifacts & Cache Integrity",
+        "howItBreaksChain": "Rebuilding from clean, attested base images and invalidating CI caches eliminates hidden state.",
+        "implementationHint": "Pin container digests (`@sha256:...`), rotate CI tokens automatically, and scope caches per branch."
+      }
+    },
+    {
+      "stage": "exfiltration",
+      "label": "Exfiltration",
+      "tacticId": "TA0010",
+      "techniqueId": "T1041",
+      "techniqueName": "Exfiltration Over C2 / Build Egress",
+      "description": "Compromised build steps or services attempt outbound HTTP/DNS connections to transmit environment secrets or tokens.",
+      "caseStudy": {
+        "title": "Public Package-Manager Telemetry Exfiltration Reports",
+        "year": 2022,
+        "summary": "Security researchers documented dependency confusion packages attempting DNS/HTTPS beacons from unfirewalled build agents.",
+        "referenceUrl": "https://attack.mitre.org/tactics/TA0010/"
+      },
+      "defensiveControl": {
+        "name": "Strict Build & Runtime Egress Allowlisting",
+        "howItBreaksChain": "Blocks unauthorized outbound network connections from CI runners and production workloads, stopping secret exfiltration.",
+        "implementationHint": "Enforce egress firewall rules (e.g., StepSecurity Harden-Runner, Kubernetes NetworkPolicies) allowing only verified registries."
+      }
+    }
+  ]
+}

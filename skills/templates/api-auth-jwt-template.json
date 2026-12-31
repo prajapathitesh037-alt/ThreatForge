@@ -1,0 +1,32 @@
+{
+  "id": "template-jwt-alg-none",
+  "name": "JWT Verification & Algorithm Confusion Template",
+  "version": "1.0.0",
+  "kind": "explanation-template",
+  "author": "ThreatForge Core",
+  "description": "Detects insecure JWT decoding (`jwt.decode` without verification or missing `algorithms` allowlist) and explains defensive verification.",
+  "tags": ["jwt", "authentication", "owasp-a07", "cwe-347"],
+  "matchPatterns": ["jwt\\.decode\\(", "algorithms\\s*=\\s*\\[", "alg[\"']?\\s*:\\s*[\"']none[\"']", "jsonwebtoken"],
+  "vulnerabilityClass": "Broken Authentication / Improper JWT Signature Verification",
+  "cweId": "CWE-347",
+  "language": "typescript",
+  "defaultCvss": {
+    "score": 9.1,
+    "severity": "CRITICAL",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N"
+  },
+  "eli5Summary": "A JWT token is like a concert wristband with a holographic stamp. Calling `jwt.decode()` reads the name written on the wristband without checking if the holographic stamp is real — meaning anyone could write 'VIP' on a paper strip and walk backstage.",
+  "technicalSummary": "Decoding a JSON Web Token without verifying its cryptographic signature (`jwt.decode()` instead of `jwt.verify()`) or failing to pin an explicit asymmetric/symmetric `algorithms` allowlist exposes the application to token forgery and algorithm-confusion attacks (CWE-347).",
+  "realWorldImpacts": [
+    "Authentication bypass allowing attackers to impersonate arbitrary user IDs or admin roles.",
+    "Unauthorized tenant access in multi-tenant SaaS APIs when `sub` or `org_id` claims are trusted unverified.",
+    "Session privilege escalation without possessing the server's signing secret."
+  ],
+  "vulnerableSnippet": "import jwt from \"jsonwebtoken\";\n\nexport function getUserFromHeader(authHeader: string) {\n  const token = authHeader.replace(/^Bearer\\s+/i, \"\");\n  // BUG: decode() parses payload without verifying signature!\n  return jwt.decode(token);\n}",
+  "remediatedSnippet": "import jwt from \"jsonwebtoken\";\n\nexport function getUserFromHeader(authHeader: string) {\n  const token = authHeader.replace(/^Bearer\\s+/i, \"\");\n  const secret = process.env.JWT_PUBLIC_KEY;\n  if (!secret) throw new Error(\"JWT verification key not configured\");\n  return jwt.verify(token, secret, {\n    algorithms: [\"RS256\"],\n    issuer: \"https://auth.example.com\",\n    audience: \"api.example.com\",\n  });\n}",
+  "remediationNotes": [
+    "Replace `jwt.decode()` with `jwt.verify()` on every trust boundary.",
+    "Explicitly restrict accepted `algorithms` (e.g., `[\"RS256\"]` or `[\"HS256\"]`) and never mix symmetric and asymmetric keys.",
+    "Validate `iss` (issuer), `aud` (audience), and `exp` (expiration) claims."
+  ]
+}

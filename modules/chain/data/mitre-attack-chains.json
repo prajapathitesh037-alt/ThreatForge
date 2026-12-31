@@ -1,0 +1,422 @@
+[
+  {
+    "id": "T1190",
+    "framework": "MITRE ATT&CK",
+    "identifier": "T1190",
+    "title": "T1190 — Exploit Public-Facing Application",
+    "overview": "Derived from public MITRE ATT&CK STIX v15 data for T1190. Shows how internet-exposed services are targeted and how layered defensive engineering breaks the chain before exfiltration.",
+    "sourceAttribution": "MITRE ATT&CK Enterprise Matrix (public STIX/JSON)",
+    "stages": [
+      {
+        "stage": "recon",
+        "label": "Reconnaissance",
+        "tacticId": "TA0043",
+        "techniqueId": "T1595.002",
+        "techniqueName": "Vulnerability Scanning",
+        "description": "Automated internet-wide scanners fingerprint exposed web frameworks, API routes, and unpatched server headers.",
+        "caseStudy": {
+          "title": "Equifax Apache Struts Exposure (CVE-2017-5638)",
+          "year": 2017,
+          "summary": "Public congressional reports documented mass internet scanning for vulnerable Apache Struts Content-Type parsers days after disclosure.",
+          "referenceUrl": "https://attack.mitre.org/techniques/T1190/"
+        },
+        "defensiveControl": {
+          "name": "External Attack Surface Management & Header Minimization",
+          "howItBreaksChain": "Eliminates unintended exposed services and strips version banners while continuous ASM flags unpatched assets before scanners locate them.",
+          "implementationHint": "Inventory internet-facing endpoints, enforce reverse proxies, and alert on newly opened ports."
+        }
+      },
+      {
+        "stage": "initial-access",
+        "label": "Initial Access",
+        "tacticId": "TA0001",
+        "techniqueId": "T1190",
+        "techniqueName": "Exploit Public-Facing Application",
+        "description": "An unpatched parser, deserialization sink, or injection flaw in a public endpoint is triggered to cross the perimeter trust boundary.",
+        "caseStudy": {
+          "title": "MOVEit Transfer SQL Injection Wave (CVE-2023-34362)",
+          "year": 2023,
+          "summary": "Public CISA advisories detailed how unauthenticated SQL injection against internet-facing file transfer portals granted initial access.",
+          "referenceUrl": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-158a"
+        },
+        "defensiveControl": {
+          "name": "Rapid Patching, Virtual Patching (WAF) & Input Validation",
+          "howItBreaksChain": "Parameterized queries and strict schema validation prevent untrusted input from reaching dangerous sinks; WAF rules buy time during patch rollouts.",
+          "implementationHint": "Enforce SLA-backed critical CVE patching (<48h) and deploy OWASP CRS WAF rules in blocking mode."
+        }
+      },
+      {
+        "stage": "execution",
+        "label": "Execution",
+        "tacticId": "TA0002",
+        "techniqueId": "T1059.004",
+        "techniqueName": "Unix Shell / Server-Side Interpreter",
+        "description": "Application worker processes spawn unexpected child shells or write web-accessible scripts into writable directories.",
+        "caseStudy": {
+          "title": "Apache Log4j2 JNDI Class Loading Advisories (CVE-2021-44228)",
+          "year": 2021,
+          "summary": "Public NVD and CISA analyses showed logging libraries resolving untrusted remote lookups inside Java application runtimes.",
+          "referenceUrl": "https://nvd.nist.gov/vuln/detail/CVE-2021-44228"
+        },
+        "defensiveControl": {
+          "name": "Read-Only Root Filesystems & Syscall Sandboxing",
+          "howItBreaksChain": "Blocks web workers from spawning shells (`execve`) or writing web shells to disk even if an application bug occurs.",
+          "implementationHint": "Run containers with `readOnlyRootFilesystem: true`, drop Linux capabilities, and use seccomp/AppArmor profiles."
+        }
+      },
+      {
+        "stage": "persistence",
+        "label": "Persistence",
+        "tacticId": "TA0003",
+        "techniqueId": "T1505.003",
+        "techniqueName": "Web Shell / Scheduled Job Persistence",
+        "description": "Adversaries attempt to maintain access across service restarts using rogue admin accounts, web shells, or cron entries.",
+        "caseStudy": {
+          "title": "Public Microsoft Exchange ProxyLogon Post-Incident Reports",
+          "year": 2021,
+          "summary": "Public defender guidance highlighted web shell placement inside web root directories following initial perimeter flaws.",
+          "referenceUrl": "https://attack.mitre.org/techniques/T1505/003/"
+        },
+        "defensiveControl": {
+          "name": "File Integrity Monitoring (FIM) & Immutable Deployments",
+          "howItBreaksChain": "Detects any runtime modification to application directories and auto-replaces drifted containers from clean signed images.",
+          "implementationHint": "Stream runtime FIM/Falco alerts on `/var/www` or `/app` writes and recycle ephemeral pods frequently."
+        }
+      },
+      {
+        "stage": "exfiltration",
+        "label": "Exfiltration",
+        "tacticId": "TA0010",
+        "techniqueId": "T1048",
+        "techniqueName": "Exfiltration Over Alternative Protocol",
+        "description": "Staged archives or database dumps are transmitted outbound over HTTPS, DNS, or cloud storage endpoints.",
+        "caseStudy": {
+          "title": "Capital One SSRF & S3 Misconfiguration Case Study",
+          "year": 2019,
+          "summary": "Public court and cloud-security analyses showed outbound metadata credential theft leading to unauthorized S3 bucket reads.",
+          "referenceUrl": "https://attack.mitre.org/tactics/TA0010/"
+        },
+        "defensiveControl": {
+          "name": "Egress Filtering, DLP & Anomaly Alerting",
+          "howItBreaksChain": "Default-deny outbound firewall rules and VPC endpoint policies block unauthorized destinations and flag unusual bulk reads.",
+          "implementationHint": "Restrict app subnets to explicit allowlisted egress IPs and alert on anomalous S3/DB egress volume."
+        }
+      }
+    ]
+  },
+  {
+    "id": "T1566",
+    "framework": "MITRE ATT&CK",
+    "identifier": "T1566",
+    "title": "T1566 — Phishing (Identity & SaaS Workspace)",
+    "overview": "Derived from public MITRE ATT&CK T1566 data. Illustrates how credential phishing or malicious attachments progress and where identity-first defenses break the chain.",
+    "sourceAttribution": "MITRE ATT&CK Enterprise Matrix (public STIX/JSON)",
+    "stages": [
+      {
+        "stage": "recon",
+        "label": "Reconnaissance",
+        "tacticId": "TA0043",
+        "techniqueId": "T1589.002",
+        "techniqueName": "Gather Victim Email & Org Chart",
+        "description": "Publicly listed staff directories, social profiles, and SaaS login domains are collected to craft believable pretexts.",
+        "caseStudy": {
+          "title": "Twilio / Okta Customer Phishing Campaign Advisories",
+          "year": 2022,
+          "summary": "Public incident disclosures noted lookalike SSO domains targeting employees via SMS and email.",
+          "referenceUrl": "https://attack.mitre.org/techniques/T1566/"
+        },
+        "defensiveControl": {
+          "name": "Lookalike Domain Monitoring & DMARC Enforcement",
+          "howItBreaksChain": "Identifies typosquatted domains early and blocks spoofed mail claiming to originate from corporate domains.",
+          "implementationHint": "Set DMARC policy to `p=reject` with SPF/DKIM alignment and monitor Certificate Transparency logs."
+        }
+      },
+      {
+        "stage": "initial-access",
+        "label": "Initial Access",
+        "tacticId": "TA0001",
+        "techniqueId": "T1566.002",
+        "techniqueName": "Spearphishing Link / Adversary-in-the-Middle",
+        "description": "A user is directed to a deceptive sign-in page designed to capture passwords or replayable session cookies.",
+        "caseStudy": {
+          "title": "Public FIDO2-Resistant vs Legacy MFA Bypass Studies",
+          "year": 2023,
+          "summary": "CISA documented how legacy push/SMS MFA codes can be proxied, whereas origin-bound FIDO2 keys reject lookalike domains.",
+          "referenceUrl": "https://www.cisa.gov/resources-tools/resources/implementing-phishing-resistant-mfa"
+        },
+        "defensiveControl": {
+          "name": "Phishing-Resistant MFA (FIDO2 / WebAuthn)",
+          "howItBreaksChain": "Hardware/passkey cryptographic origin binding refuses to sign authentication challenges for lookalike domains.",
+          "implementationHint": "Require WebAuthn/FIDO2 security keys for all SSO, VPN, and admin logins."
+        }
+      },
+      {
+        "stage": "execution",
+        "label": "Execution",
+        "tacticId": "TA0002",
+        "techniqueId": "T1204.002",
+        "techniqueName": "User Execution / Malicious OAuth Consent",
+        "description": "If access succeeds, unauthorized OAuth app grants or endpoint scripts run under the user's permissions.",
+        "caseStudy": {
+          "title": "Public M365 / Workspace Illicit Consent Grant Advisories",
+          "year": 2021,
+          "summary": "Cloud defenders documented deceptive OAuth apps requesting broad mail-read permissions without needing passwords.",
+          "referenceUrl": "https://attack.mitre.org/techniques/T1550/001/"
+        },
+        "defensiveControl": {
+          "name": "Admin-Restricted OAuth App Consent & Endpoint EDR",
+          "howItBreaksChain": "Prevents standard users from granting third-party API permissions and blocks unsigned script execution.",
+          "implementationHint": "Disable user-level OAuth consent in IdP settings and enforce AppLocker/Gatekeeper policies."
+        }
+      },
+      {
+        "stage": "persistence",
+        "label": "Persistence",
+        "tacticId": "TA0003",
+        "techniqueId": "T1098.005",
+        "techniqueName": "Register Rogue MFA Device or Inbox Rule",
+        "description": "Attackers register secondary MFA tokens or create hidden mailbox forwarding rules to retain access.",
+        "caseStudy": {
+          "title": "Public Cloud Identity Account Takeover Playbooks",
+          "year": 2023,
+          "summary": "Incident responders frequently observe immediate MFA enrollment attempts following compromised SSO sessions.",
+          "referenceUrl": "https://attack.mitre.org/techniques/T1098/"
+        },
+        "defensiveControl": {
+          "name": "Step-Up Auth for Security Changes & Session Revocation",
+          "howItBreaksChain": "Blocks new MFA enrollments from untrusted devices and immediately notifies SOC on mailbox rule creation.",
+          "implementationHint": "Require managed-device compliance + FIDO2 re-auth before modifying MFA factors or forwarding rules."
+        }
+      },
+      {
+        "stage": "exfiltration",
+        "label": "Exfiltration",
+        "tacticId": "TA0010",
+        "techniqueId": "T1114.003",
+        "techniqueName": "Cloud Drive / Email Rule Exfiltration",
+        "description": "Bulk file downloads from cloud storage or automated email forwarding export sensitive records externally.",
+        "caseStudy": {
+          "title": "Public SaaS Bulk Export Detection Case Studies",
+          "year": 2024,
+          "summary": "UEBA telemetry studies show sudden off-hours SharePoint/Drive downloads from unfamiliar ASNs precede data loss.",
+          "referenceUrl": "https://attack.mitre.org/techniques/T1114/"
+        },
+        "defensiveControl": {
+          "name": "Conditional Access, CASB Bulk-Download Throttles & Alerts",
+          "howItBreaksChain": "Blocks downloads from unmanaged devices and revokes sessions automatically when anomalous export rates occur.",
+          "implementationHint": "Restrict file downloads to MDM-enrolled devices and enable impossible-travel + bulk-export UEBA alerts."
+        }
+      }
+    ]
+  },
+  {
+    "id": "OWASP-A01",
+    "framework": "OWASP Top 10",
+    "identifier": "OWASP-A01",
+    "title": "OWASP A01 — Broken Access Control & IDOR",
+    "overview": "Maps OWASP Top 10 A01 (Broken Access Control) onto the 5-stage defensive lifecycle, showing how missing object-level authorization escalates and how policy-as-code stops it.",
+    "sourceAttribution": "OWASP Top 10:2021 + MITRE ATT&CK Mapping",
+    "stages": [
+      {
+        "stage": "recon",
+        "label": "Reconnaissance",
+        "tacticId": "TA0043",
+        "techniqueId": "T1592",
+        "techniqueName": "API Schema & Endpoint Enumeration",
+        "description": "Reviewing public client bundles, OpenAPI specs, or predictable numeric resource IDs (`/api/v1/invoices/1042`).",
+        "caseStudy": {
+          "title": "OWASP API1:2023 Broken Object Level Authorization",
+          "year": 2023,
+          "summary": "OWASP consistently ranks BOLA/IDOR #1 in API security due to predictable identifiers and missing per-object checks.",
+          "referenceUrl": "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/"
+        },
+        "defensiveControl": {
+          "name": "Opaque UUIDs & Private API Schema Governance",
+          "howItBreaksChain": "Removes guessable sequential IDs and prevents internal admin routes from leaking in public OpenAPI specs.",
+          "implementationHint": "Use UUIDv4/ULID primary keys externally and audit Swagger/OpenAPI artifacts in CI."
+        }
+      },
+      {
+        "stage": "initial-access",
+        "label": "Initial Access",
+        "tacticId": "TA0001",
+        "techniqueId": "T1190",
+        "techniqueName": "Missing Object-Level Authorization Check",
+        "description": "An authenticated caller supplies a resource identifier belonging to another tenant or user and the API fails to verify ownership.",
+        "caseStudy": {
+          "title": "Public Telecom & Fintech BOLA Disclosures",
+          "year": 2022,
+          "summary": "Multiple public bug-bounty summaries detailed customer statement exposure when API gateways checked login state but not record ownership.",
+          "referenceUrl": "https://owasp.org/Top10/A01_2021-Broken_Access_Control/"
+        },
+        "defensiveControl": {
+          "name": "Centralized Policy Enforcement & Tenant-Scoped Queries",
+          "howItBreaksChain": "Enforces `ownerId == session.userId` (or RBAC/ABAC policy) inside the data-access layer so handlers cannot omit it.",
+          "implementationHint": "Use row-level security (PostgreSQL RLS) or repository helpers requiring `principal` context."
+        }
+      },
+      {
+        "stage": "execution",
+        "label": "Execution",
+        "tacticId": "TA0002",
+        "techniqueId": "T1059",
+        "techniqueName": "Unauthorized State-Changing API Calls",
+        "description": "Broken function-level authorization allows standard user roles to invoke admin mutations or batch endpoints.",
+        "caseStudy": {
+          "title": "OWASP API5:2023 Broken Function Level Authorization",
+          "year": 2023,
+          "summary": "Hiding admin buttons in frontend UI without server-side role enforcement leaves privileged endpoints callable directly.",
+          "referenceUrl": "https://owasp.org/API-Security/editions/2023/en/0xa5-broken-function-level-authorization/"
+        },
+        "defensiveControl": {
+          "name": "Deny-by-Default Route Middleware & Integration Tests",
+          "howItBreaksChain": "Rejects every endpoint lacking an explicit role/permission annotation and validates 403 behavior in CI.",
+          "implementationHint": "Require explicit `@RequirePermission(...)` middleware and run cross-tenant negative tests on every PR."
+        }
+      },
+      {
+        "stage": "persistence",
+        "label": "Persistence",
+        "tacticId": "TA0003",
+        "techniqueId": "T1098",
+        "techniqueName": "Account Manipulation / API Key Creation",
+        "description": "Unauthorized access to user-management routes allows creating secondary API keys or altering recovery emails.",
+        "caseStudy": {
+          "title": "Public SaaS Multi-Tenant Privilege Escalation Advisories",
+          "year": 2023,
+          "summary": "Security post-mortems noted that mass-assignment flaws (`role: 'admin'`) enabled persistent privilege elevation.",
+          "referenceUrl": "https://owasp.org/Top10/A01_2021-Broken_Access_Control/"
+        },
+        "defensiveControl": {
+          "name": "Strict DTO Allowlisting & Immutable Audit Logs",
+          "howItBreaksChain": "Prevents mass-assignment of privileged fields like `role` or `tenantId` and records every permission change.",
+          "implementationHint": "Validate request bodies with strict Zod/Pydantic schemas (`extra='forbid'`) and log all IAM events."
+        }
+      },
+      {
+        "stage": "exfiltration",
+        "label": "Exfiltration",
+        "tacticId": "TA0010",
+        "techniqueId": "T1530",
+        "techniqueName": "Data from Cloud Storage / Bulk API Scraping",
+        "description": "Automated iteration over exposed endpoints or pre-signed storage URLs extracts cross-tenant records.",
+        "caseStudy": {
+          "title": "Public API Rate-Limit & Enumeration Incident Analyses",
+          "year": 2023,
+          "summary": "Lack of per-tenant rate limiting and short-lived signed URLs allowed bulk harvesting of customer documents.",
+          "referenceUrl": "https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/"
+        },
+        "defensiveControl": {
+          "name": "Per-Principal Rate Limiting & Short-Lived Signed URLs",
+          "howItBreaksChain": "Throttles automated enumeration immediately and expires object storage links within minutes.",
+          "implementationHint": "Apply sliding-window rate limits per user/IP and alert on elevated 403/404 sequential access patterns."
+        }
+      }
+    ]
+  },
+  {
+    "id": "OWASP-A10",
+    "framework": "OWASP Top 10",
+    "identifier": "OWASP-A10",
+    "title": "OWASP A10 — Server-Side Request Forgery (SSRF)",
+    "overview": "Visualizes how unvalidated server-side URL fetching progresses toward cloud metadata credential access and how network + application controls break the chain.",
+    "sourceAttribution": "OWASP Top 10:2021 + MITRE ATT&CK Cloud Matrix",
+    "stages": [
+      {
+        "stage": "recon",
+        "label": "Reconnaissance",
+        "tacticId": "TA0043",
+        "techniqueId": "T1595",
+        "techniqueName": "Identify URL-Fetching Features",
+        "description": "Locating webhook testers, PDF/image previewers, or OAuth metadata fetchers that accept external URLs.",
+        "caseStudy": {
+          "title": "OWASP A10:2021 SSRF Architectural Pattern",
+          "year": 2021,
+          "summary": "OWASP elevated SSRF to its own Top 10 category due to widespread cloud adoption and internal service meshes.",
+          "referenceUrl": "https://owasp.org/Top10/A10_2021-Server-Side_Request_Forgery_%28SSRF%29/"
+        },
+        "defensiveControl": {
+          "name": "Threat Modeling Outbound Fetch Surfaces",
+          "howItBreaksChain": "Identifies all server-side HTTP clients during design review and isolates them into dedicated egress-restricted workers.",
+          "implementationHint": "Audit every `fetch`, `axios`, `requests`, or headless browser call accepting user input."
+        }
+      },
+      {
+        "stage": "initial-access",
+        "label": "Initial Access",
+        "tacticId": "TA0001",
+        "techniqueId": "T1190",
+        "techniqueName": "Redirect Server Request to Internal Target",
+        "description": "An unvalidated URL parameter causes the backend service to send a request toward internal VPC hosts or localhost.",
+        "caseStudy": {
+          "title": "Public Cloud Metadata SSRF Architecture Studies",
+          "year": 2019,
+          "summary": "Cloud security advisories demonstrated how unvalidated WAF/proxy URLs reached link-local metadata endpoints.",
+          "referenceUrl": "https://attack.mitre.org/techniques/T1552/005/"
+        },
+        "defensiveControl": {
+          "name": "Strict Domain Allowlists & Private IP Blocking",
+          "howItBreaksChain": "Rejects non-HTTPS schemes, blocks RFC1918/loopback/link-local IPs post-DNS resolution, and disables redirects.",
+          "implementationHint": "Use an SSRF-safe HTTP agent that validates the resolved socket IP before connecting."
+        }
+      },
+      {
+        "stage": "execution",
+        "label": "Execution",
+        "tacticId": "TA0002",
+        "techniqueId": "T1552.005",
+        "techniqueName": "Query Instance Metadata Service",
+        "description": "The server request targets cloud metadata endpoints (such as IMDSv1) to inspect instance identity metadata.",
+        "caseStudy": {
+          "title": "AWS IMDSv2 Mitigation Standard",
+          "year": 2020,
+          "summary": "Cloud providers introduced session-oriented IMDSv2 (`PUT` token + hop limit=1) specifically to defeat naive GET-based SSRF.",
+          "referenceUrl": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-service.html"
+        },
+        "defensiveControl": {
+          "name": "Enforce IMDSv2 (Hop Limit = 1) & Disable IMDSv1",
+          "howItBreaksChain": "Requires a custom PUT header token that simple GET SSRF and open proxies cannot supply.",
+          "implementationHint": "Set `HttpTokens=required` on all EC2/compute templates via Terraform/OPA guardrails."
+        }
+      },
+      {
+        "stage": "persistence",
+        "label": "Persistence",
+        "tacticId": "TA0003",
+        "techniqueId": "T1078.004",
+        "techniqueName": "Short-Lived Cloud Role Credential Reuse",
+        "description": "If IAM role credentials are obtained, overly broad role policies allow lateral calls across cloud APIs.",
+        "caseStudy": {
+          "title": "CIS Cloud Benchmark Least-Privilege IAM Guidance",
+          "year": 2023,
+          "summary": "Industry benchmarks emphasize restricting compute instance IAM roles strictly to required buckets and KMS keys.",
+          "referenceUrl": "https://attack.mitre.org/techniques/T1078/004/"
+        },
+        "defensiveControl": {
+          "name": "Least-Privilege IAM & Condition Keys (`aws:SourceVpc`)",
+          "howItBreaksChain": "Even if credentials leak, IAM condition keys reject API calls originating outside the authorized VPC.",
+          "implementationHint": "Scope instance roles to minimal actions and bind `aws:SourceVpce` / IP conditions."
+        }
+      },
+      {
+        "stage": "exfiltration",
+        "label": "Exfiltration",
+        "tacticId": "TA0010",
+        "techniqueId": "T1537",
+        "techniqueName": "Transfer Data to External Cloud Account",
+        "description": "Sensitive objects or configuration secrets are copied out via unmonitored cloud APIs or response reflections.",
+        "caseStudy": {
+          "title": "Public CloudTrail Anomaly Detection Patterns",
+          "year": 2024,
+          "summary": "Blue teams detect unexpected `GetObject` / `AssumeRole` calls from external IP addresses via CloudTrail GuardDuty rules.",
+          "referenceUrl": "https://attack.mitre.org/techniques/T1537/"
+        },
+        "defensiveControl": {
+          "name": "VPC Service Controls & CloudTrail Anomaly Detection",
+          "howItBreaksChain": "Prevents data buckets from being read outside the organizational perimeter and triggers instant session revocation.",
+          "implementationHint": "Enable S3 Block Public Access, VPC endpoints with resource policies, and GuardDuty/CloudTrail alerts."
+        }
+      }
+    ]
+  }
+]
